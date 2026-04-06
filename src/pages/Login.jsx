@@ -1,59 +1,205 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import donateImg from "../assets/donate.jpg";
-import helpImg from "../assets/help.jpg";
+import { useNavigate, Link } from "react-router-dom";
+import { loginUser } from "../api/authApi";
+import "./auth.css";
 
-export default function Login() {
-  const navigate = useNavigate();
-  const [isRegister, setIsRegister] = useState(false);
+export default function Login(){
 
-  const handleSubmit = () => {
-    // frontend-only auth
-    localStorage.setItem("loggedIn", "true");
-    localStorage.setItem("userName", "HopeDrop User");
-    navigate("/");
-  };
+ const navigate = useNavigate();
 
-  return (
-    <div className={`auth-wrapper ${isRegister ? "register" : ""}`}>
-      
-      {/* IMAGE PANEL */}
-      <div className="auth-image">
-        <h1>❤️ HopeDrop</h1>
-        <p>Donate essentials. Save lives.</p>
+ const [email,setEmail] = useState("");
+ const [password,setPassword] = useState("");
+ const [error,setError] = useState("");
+ const [loading,setLoading] = useState(false);
 
-        <img
-          src={isRegister ? helpImg : donateImg}
-          alt="Donation"
-        />
 
-        <button
-          className="toggle-btn"
-          onClick={() => setIsRegister(!isRegister)}
-        >
-          {isRegister
-            ? "Already have an account? Login →"
-            : "New here? Register →"}
-        </button>
-      </div>
+ const handleSubmit = async (e) => {
 
-      {/* FORM PANEL */}
-      <div className="auth-form">
-        <h2>{isRegister ? "Create Account" : "Welcome Back"}</h2>
+  e.preventDefault();
 
-        {isRegister && <input placeholder="Full Name" />}
+  setError("");
 
-        <input placeholder="Email address" />
-        <input type="password" placeholder="Password" />
+  if(!email || !password){
 
-        {isRegister && (
-          <input type="password" placeholder="Confirm Password" />
-        )}
+   setError("Enter email and password");
+   return;
 
-        <button className="auth-btn" onClick={handleSubmit}>
-          {isRegister ? "Register" : "Login"}
-        </button>
-      </div>
-    </div>
-  );
+  }
+
+  try{
+
+   setLoading(true);
+
+   const res = await loginUser({
+
+    email,
+    password
+
+   });
+
+   const user = res.data;
+
+
+   /* convert role to uppercase */
+
+   const role =
+   user.role?.toUpperCase();
+
+
+   /* store login */
+   localStorage.setItem(
+    "token",
+    res.data.token
+    );
+
+   localStorage.setItem(
+    "user",
+    JSON.stringify(user)
+   );
+
+   localStorage.setItem(
+    "role",
+    role
+   );
+
+   localStorage.setItem(
+    "loggedIn",
+    "true"
+   );
+
+
+   /* redirect */
+
+   switch(role){
+
+    case "ADMIN":
+     navigate("/admin");
+     break;
+
+    case "DONOR":
+     navigate("/donor");
+     break;
+
+    case "RECIPIENT":
+     navigate("/recipient");
+     break;
+
+    case "LOGISTICS":
+     navigate("/logistics");
+     break;
+
+    default:
+     navigate("/");
+
+   }
+
+  }
+
+  catch{
+
+   setError("Invalid email or password");
+
+  }
+
+  finally{
+
+   setLoading(false);
+
+  }
+
+ };
+
+
+ return(
+
+ <div className="auth-container">
+
+ {/* LEFT */}
+
+ <div className="auth-left">
+
+  <h1>❤️ HopeDrop</h1>
+
+  <h2>Welcome back</h2>
+
+  <p>
+   Sign in to continue
+  </p>
+
+ </div>
+
+
+
+ {/* RIGHT */}
+
+ <div className="auth-right">
+
+ <button
+  className="back-home"
+  onClick={()=>navigate("/")}
+ >
+  ← Back to Home
+ </button>
+
+
+  <h2>Sign in</h2>
+
+  <p>
+
+   Don't have account?
+
+   <Link to="/register">
+    Create one
+   </Link>
+
+  </p>
+
+
+  <form onSubmit={handleSubmit}>
+
+   <label>Email</label>
+
+   <input
+    type="email"
+    value={email}
+    onChange={(e)=>setEmail(e.target.value)}
+   />
+
+
+   <label>Password</label>
+
+   <input
+    type="password"
+    value={password}
+    onChange={(e)=>setPassword(e.target.value)}
+   />
+
+
+   {error && (
+
+    <p className="error">
+
+     {error}
+
+    </p>
+
+   )}
+
+
+   <button className="primary-btn">
+
+    {loading
+     ? "Signing in..."
+     : "Sign In"}
+
+   </button>
+
+  </form>
+
+ </div>
+
+ </div>
+
+ );
+
 }

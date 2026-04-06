@@ -1,79 +1,193 @@
-import { useNavigate, useLocation } from "react-router-dom";
 import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { registerUser } from "../api/userApi";
+import "./auth.css";
 
-export default function Register() {
-  const navigate = useNavigate();
-  const location = useLocation();
+export default function Register(){
 
-  // if user came from role page
-  const redirectTo = location.state?.redirectTo || "/";
+ const navigate = useNavigate();
 
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+ const [name,setName] = useState("");
+ const [email,setEmail] = useState("");
+ const [password,setPassword] = useState("");
+ const [role,setRole] = useState("");
 
-  const handleRegister = () => {
-    if (!name || !email || !password) {
-      alert("Please fill all fields");
-      return;
-    }
+ const [error,setError] = useState("");
+ const [loading,setLoading] = useState(false);
 
-    // fake register + login
-    localStorage.setItem("loggedIn", "true");
-    localStorage.setItem("userName", name);
 
-    navigate(redirectTo);
-  };
+ const handleSubmit = async (e) => {
 
-  return (
-    <div className="auth-page">
-      {/* LEFT */}
-      <div className="auth-left teal">
-        <button className="back-btn" onClick={() => navigate("/")}>
-          ← Back to Home
-        </button>
+  e.preventDefault();
 
-        <h1>Create Account</h1>
-        <p>Join HopeDrop and start helping communities today.</p>
-      </div>
+  setError("");
 
-      {/* RIGHT */}
-      <div className="auth-right">
-        <h2>Register</h2>
+  if(!name || !email || !password || !role){
 
-        <label>Name</label>
-        <input
-          placeholder="Your name"
-          value={name}
-          onChange={e => setName(e.target.value)}
-        />
+   setError("All fields required");
+   return;
 
-        <label>Email</label>
-        <input
-          placeholder="you@example.com"
-          value={email}
-          onChange={e => setEmail(e.target.value)}
-        />
+  }
 
-        <label>Password</label>
-        <input
-          type="password"
-          placeholder="••••••••"
-          value={password}
-          onChange={e => setPassword(e.target.value)}
-        />
+  try{
 
-        <button className="primary" onClick={handleRegister}>
-          Create Account →
-        </button>
+   setLoading(true);
 
-        <p>
-          Already have an account?{" "}
-          <span className="link" onClick={() => navigate("/login")}>
-            Log in
-          </span>
-        </p>
-      </div>
-    </div>
-  );
+   await registerUser({
+
+    name,
+    email,
+    password,
+    role
+
+   });
+
+   alert("Registration successful");
+
+   navigate("/login");
+
+  }
+
+  catch{
+
+   setError("Registration failed");
+
+  }
+
+  finally{
+
+   setLoading(false);
+
+  }
+
+ };
+
+
+ return(
+
+ <div className="auth-container">
+
+
+ {/* LEFT PANEL ORANGE */}
+
+ <div className="auth-left register-left">
+
+  <h1>❤️ HopeDrop</h1>
+
+  <h2>Join HopeDrop</h2>
+
+  <p>
+   Create account and help communities
+  </p>
+
+ </div>
+
+
+
+ {/* RIGHT PANEL */}
+
+ <div className="auth-right">
+
+ <button
+  className="back-home"
+  onClick={()=>navigate("/")}
+ >
+  ← Back to Home
+ </button>
+
+
+  <h2>Create account</h2>
+
+
+  <p>
+
+   Already have account?
+
+   <Link to="/login">
+    Sign in
+   </Link>
+
+  </p>
+
+
+  <form onSubmit={handleSubmit}>
+
+
+   <label>Name</label>
+
+   <input
+    placeholder="Enter name"
+    value={name}
+    onChange={(e)=>setName(e.target.value)}
+   />
+
+
+   <label>Email</label>
+
+   <input
+    type="email"
+    placeholder="Enter email"
+    value={email}
+    onChange={(e)=>setEmail(e.target.value)}
+   />
+
+
+   <label>Password</label>
+
+   <input
+    type="password"
+    placeholder="Enter password"
+    value={password}
+    onChange={(e)=>setPassword(e.target.value)}
+   />
+
+
+   <label>Role</label>
+
+   <select
+    value={role}
+    onChange={(e)=>setRole(e.target.value)}
+   >
+
+    <option value="">
+     Select role
+    </option>
+
+    {/* only public roles */}
+
+    <option value="DONOR">
+     Donor
+    </option>
+
+    <option value="RECIPIENT">
+     Recipient
+    </option>
+
+   </select>
+
+
+   {error && (
+    <p className="error">
+     {error}
+    </p>
+   )}
+
+
+   <button className="primary-btn">
+
+    {loading
+     ? "Creating..."
+     : "Create Account"}
+
+   </button>
+
+
+  </form>
+
+ </div>
+
+ </div>
+
+ );
+
 }

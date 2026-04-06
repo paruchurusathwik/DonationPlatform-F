@@ -40,3 +40,53 @@
 .read-the-docs {
   color: #888;
 }
+
+.auth-page{
+ display:flex;
+ height:100vh;
+}
+
+.auth-left{
+ width:40%;
+ background:#0f766e;
+ color:white;
+ padding:40px;
+}
+
+.auth-right{
+ width:60%;
+ padding:40px;
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+}
+
+input,select{
+ padding:10px;
+ border-radius:6px;
+ border:1px solid #ccc;
+ font-size:14px;
+}
+
+.role-dropdown{
+ background:white;
+}
+
+.primary{
+ background:#0f766e;
+ color:white;
+ padding:12px;
+ border:none;
+ border-radius:6px;
+ cursor:pointer;
+}
+
+.error{
+ color:red;
+}
+
+.link{
+ color:#0f766e;
+ cursor:pointer;
+ margin-left:5px;
+}

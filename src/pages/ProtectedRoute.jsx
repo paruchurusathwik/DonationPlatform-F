@@ -1,9 +1,37 @@
 import { Navigate } from "react-router-dom";
 
-export default function ProtectedRoute({ children }) {
-  const isLoggedIn = localStorage.getItem("loggedIn");
+export default function ProtectedRoute({
 
-  return isLoggedIn === "true"
-    ? children
-    : <Navigate to="/login" replace />;
+ children,
+ allowedRole
+
+}){
+
+ const isLoggedIn =
+ localStorage.getItem("loggedIn");
+
+ const role =
+ localStorage.getItem("role");
+
+
+ /* not logged in */
+
+ if(!isLoggedIn){
+
+  return <Navigate to="/login" />;
+
+ }
+
+
+ /* role mismatch */
+
+ if(allowedRole && role !== allowedRole){
+
+  return <Navigate to="/" />;
+
+ }
+
+
+ return children;
+
 }
